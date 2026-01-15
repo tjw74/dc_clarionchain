@@ -29,7 +29,8 @@
               }
             ]
           },
-          "unit": "currencyUSD"
+          "unit": "currencyUSD",
+          "noValue": "Loading Data..."
         }
       },
       "gridPos": {
@@ -88,7 +89,8 @@
               }
             ]
           },
-          "unit": "currencyUSD"
+          "unit": "currencyUSD",
+          "noValue": "Loading Data..."
         }
       },
       "gridPos": {
@@ -147,7 +149,8 @@
               }
             ]
           },
-          "unit": "currencyUSD"
+          "unit": "currencyUSD",
+          "noValue": "Loading Data..."
         }
       },
       "gridPos": {
@@ -206,7 +209,8 @@
               }
             ]
           },
-          "unit": "currencyUSD"
+          "unit": "currencyUSD",
+          "noValue": "Loading Data..."
         }
       },
       "gridPos": {
@@ -296,7 +300,8 @@
               }
             ]
           },
-          "unit": "currencyUSD"
+          "unit": "currencyUSD",
+          "noValue": "Loading Data..."
         },
         "overrides": []
       },
