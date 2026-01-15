@@ -1,0 +1,26 @@
+apiVersion: 1
+
+datasources:
+  - name: PostgreSQL
+    type: postgres
+    uid: postgres
+    access: proxy
+    url: postgres:5432
+    user: postgres
+    database: clarionchain
+    secureJsonData:
+      password: postgres
+    isDefault: true
+    jsonData:
+      database: clarionchain
+      sslmode: disable
+      postgresVersion: 16
+      timescaledb: false
+
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: false
+    jsonData:
+      timeInterval: 15s
