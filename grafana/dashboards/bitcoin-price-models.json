@@ -78,7 +78,10 @@
           ],
           "displayMode": "list",
           "placement": "bottom",
-          "showLegend": true
+          "showLegend": true,
+          "values": [
+            "lastNotNull"
+          ]
         },
         "tooltip": {
           "mode": "multi"
