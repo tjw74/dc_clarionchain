@@ -103,7 +103,7 @@
               {
                 "id": "color",
                 "value": {
-                  "fixedColor": "rgba(0, 255, 0, 0.5)",
+                  "fixedColor": "rgba(0, 255, 0, 0.25)",
                   "mode": "fixed"
                 }
               },
