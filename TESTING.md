@@ -1,12 +1,12 @@
-# New User Test - Complete Command Sequence
+# Testing Guide
 
-## Quick Test (All at Once)
+## Quick Test
 
 ```bash
 ./cleanup.sh && ./setup.sh && sleep 20 && ./status.sh
 ```
 
-## Step-by-Step Test
+## New User Test Procedure
 
 ### Step 1: Clean Everything
 ```bash
@@ -64,10 +64,10 @@ docker logs dc_clarionchain_collector --tail 30
 docker exec dc_clarionchain_postgres psql -U postgres -d clarionchain -c "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_name LIKE 'metric_%' ORDER BY table_name;"
 
 # Check data counts (should increase over time)
-docker exec dc_clarionchain_postgres psql -U postgres -d clarionchain -c "SELECT table_name, (SELECT COUNT(*) FROM information_schema.columns WHERE table_name = t.table_name) as col_count FROM information_schema.tables t WHERE table_schema = 'public' AND table_name LIKE 'metric_%' ORDER BY table_name;"
+docker exec dc_clarionchain_postgres psql -U postgres -d clarionchain -c "SELECT COUNT(*) FROM exchange_prices;"
 ```
 
-### Step 7: Test Local Access (from server)
+### Step 7: Test Local Access
 ```bash
 # Get the nginx port
 NGINX_PORT=$(python3 -c "import json; print(json.load(open('.ports.json')).get('nginx', 80))" 2>/dev/null || echo "80")
@@ -92,13 +92,13 @@ echo "Access Grafana at: http://${SERVER_IP}:${NGINX_PORT}"
 ### Step 9: Verify Dashboard Data (after 5-10 minutes)
 ```bash
 # Check if data exists in metric tables
-docker exec dc_clarionchain_postgres psql -U postgres -d clarionchain -c "SELECT table_name, (SELECT COUNT(*) FROM information_schema.columns WHERE table_name = t.table_name) as col_count FROM information_schema.tables t WHERE table_schema = 'public' AND table_name LIKE 'metric_%' ORDER BY table_name;"
+docker exec dc_clarionchain_postgres psql -U postgres -d clarionchain -c "SELECT COUNT(*) FROM metric_price_close;"
 
 # Check sample data
 docker exec dc_clarionchain_postgres psql -U postgres -d clarionchain -c "SELECT date, value FROM metric_price_close ORDER BY date DESC LIMIT 5;"
 ```
 
-## Complete Test Script
+## Automated Test Script
 
 Save this as `test_new_user.sh`:
 
@@ -184,10 +184,20 @@ After running the test, verify:
 - [ ] Dashboard loads: Should show panels (may be empty initially)
 - [ ] Data appears: After 5-10 minutes, refresh dashboard
 
-## Troubleshooting
+## Success Criteria
+
+✅ All containers running and healthy
+✅ Grafana accessible at displayed URL
+✅ Can login with admin/admin
+✅ Collector is gathering data
+✅ Status script shows all services
+✅ Metric tables being created
+✅ Data appears in dashboard after 5-10 minutes
+
+## Troubleshooting Test Failures
 
 If data doesn't appear:
 1. Check collector logs: `docker logs dc_clarionchain_collector -f`
 2. Verify API access: `curl -I https://bitview.space/api/vecs/ids`
 3. Check database: `docker exec dc_clarionchain_postgres psql -U postgres -d clarionchain -c "\dt metric_*"`
-4. Wait longer: Full collection takes 5-10 minutes for all 11 metrics
+4. Wait longer: Full collection takes 5-10 minutes for all metrics

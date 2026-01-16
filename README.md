@@ -142,10 +142,10 @@ The collector runs automatically and collects:
    - Transaction and block data
    - And 9,000+ other on-chain metrics
 
-2. **Exchange Prices** (every hour):
-   - Binance BTC/USDT
+2. **Exchange Prices** (every 60 seconds):
    - Coinbase BTC/USD
    - Kraken XBT/USD
+   - Bitstamp BTC/USD
 
 3. **Mempool Data** (every hour):
    - Current block height
@@ -174,7 +174,7 @@ Table: `exchange_prices`
 
 Columns:
 - `id` - Primary key
-- `exchange` - Exchange name (binance, coinbase, kraken)
+- `exchange` - Exchange name (coinbase, kraken, bitstamp)
 - `symbol` - Trading pair
 - `price` - Price in USD
 - `volume_24h` - 24-hour volume
@@ -240,45 +240,12 @@ Grafana dashboards are stored in `grafana/dashboards/`. You can:
 
 ## Troubleshooting
 
-### Collector Not Running
+For detailed troubleshooting information, see [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
-Check logs:
-```bash
-docker-compose logs collector
-```
-
-Verify BitView API is accessible:
-```bash
-curl https://brk.openonchain.dev/api/vecs/ids
-```
-
-### Database Connection Issues
-
-Verify PostgreSQL is running:
-```bash
-docker-compose ps postgres
-```
-
-Check database logs:
-```bash
-docker-compose logs postgres
-```
-
-### Grafana Not Loading Dashboard
-
-1. Check Grafana logs:
-```bash
-docker-compose logs grafana
-```
-
-2. Verify datasource is configured:
-   - Login to Grafana
-   - Go to Configuration → Data Sources
-   - Verify PostgreSQL datasource is connected
-
-3. Check dashboard file:
-   - Verify `grafana/dashboards/default.json` exists
-   - Check JSON syntax is valid
+Quick fixes:
+- **Can't access Grafana:** Check `./status.sh` for correct port, try `http://localhost:PORT`
+- **No data in dashboard:** Wait 5-10 minutes for initial collection, check collector logs
+- **Port conflicts:** System automatically handles this, check `.ports.json` for actual ports
 
 ## Architecture
 
