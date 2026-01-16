@@ -14,6 +14,17 @@ from collector.bitview_collector import BitViewCollector
 from collector.price_stream import PriceStream
 from collector.mempool_collector import MempoolCollector
 
+# Status collector requires docker module - import lazily
+STATUS_COLLECTOR_AVAILABLE = False
+try:
+    import docker
+    from collector.status_collector import StatusCollector
+    from collector.log_collector import LogCollector
+    STATUS_COLLECTOR_AVAILABLE = True
+except ImportError:
+    print("Status collector not available (docker module missing), skipping...", flush=True)
+    LogCollector = None
+
 class CollectorService:
     def __init__(self):
         self.running = [True]  # Use list for shared reference
@@ -51,6 +62,17 @@ class CollectorService:
             mempool_collector
         ]
         
+        # Add status collector if available
+        if STATUS_COLLECTOR_AVAILABLE:
+            status_collector = StatusCollector()
+            self.collectors.append(status_collector)
+            print("Starting container status collection...", flush=True)
+            
+            # Add log collector
+            log_collector = LogCollector()
+            self.collectors.append(log_collector)
+            print("Starting log collection...", flush=True)
+        
         # Start collectors in separate threads
         threads = []
         for collector in self.collectors:
@@ -75,6 +97,25 @@ class CollectorService:
         # Price stream runs its own loop with 60-second intervals
         if isinstance(collector, PriceStream):
             collector.run()
+        elif STATUS_COLLECTOR_AVAILABLE and isinstance(collector, StatusCollector):
+            # Status collector runs every 30 seconds
+            while self.running[0]:
+                try:
+                    collector.collect()
+                except Exception as e:
+                    print(f"Error in {collector.__class__.__name__}: {e}", flush=True)
+                
+                if not self.running[0]:
+                    break
+                
+                # Sleep for 30 seconds
+                sleep_time = 0
+                while sleep_time < 30 and self.running[0]:
+                    time.sleep(1)
+                    sleep_time += 1
+        elif STATUS_COLLECTOR_AVAILABLE and isinstance(collector, LogCollector):
+            # Log collector runs in its own loop
+            collector.run(self.running)
         else:
             # Other collectors use the collection interval
             while self.running[0]:

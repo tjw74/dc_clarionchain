@@ -65,3 +65,40 @@ CREATE TABLE IF NOT EXISTS mempool_data (
 
 CREATE INDEX IF NOT EXISTS idx_mempool_data_timestamp ON mempool_data(timestamp);
 CREATE INDEX IF NOT EXISTS idx_mempool_data_type ON mempool_data(metric_type);
+
+-- Table for container metadata and status
+CREATE TABLE IF NOT EXISTS container_metadata (
+    id SERIAL PRIMARY KEY,
+    container_name VARCHAR(255) NOT NULL UNIQUE,
+    service_name VARCHAR(100),
+    status VARCHAR(50),
+    health_status VARCHAR(50),
+    image_name VARCHAR(255),
+    image_tag VARCHAR(100),
+    image_id VARCHAR(255),
+    created_at TIMESTAMP,
+    started_at TIMESTAMP,
+    uptime_seconds BIGINT,
+    restart_count INTEGER DEFAULT 0,
+    port_mappings TEXT,
+    last_updated TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_container_metadata_name ON container_metadata(container_name);
+CREATE INDEX IF NOT EXISTS idx_container_metadata_service ON container_metadata(service_name);
+CREATE INDEX IF NOT EXISTS idx_container_metadata_status ON container_metadata(status);
+CREATE INDEX IF NOT EXISTS idx_container_metadata_last_updated ON container_metadata(last_updated);
+
+-- Table for container logs
+CREATE TABLE IF NOT EXISTS container_logs (
+    id SERIAL PRIMARY KEY,
+    container_name VARCHAR(255) NOT NULL,
+    log_level VARCHAR(50),
+    log_message TEXT NOT NULL,
+    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_container_logs_container_name ON container_logs(container_name);
+CREATE INDEX IF NOT EXISTS idx_container_logs_timestamp ON container_logs(timestamp DESC);
+CREATE INDEX IF NOT EXISTS idx_container_logs_level ON container_logs(log_level);

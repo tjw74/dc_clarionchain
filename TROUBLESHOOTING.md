@@ -47,9 +47,9 @@ This shows:
 
 5. **Restart all services:**
    ```bash
-   docker-compose restart
+   docker compose restart
    # Or
-   docker-compose down && docker-compose up -d
+   docker compose down && docker compose up -d
    ```
 
 #### Issue: Port Changed After Restart
@@ -201,13 +201,13 @@ docker logs dc_clarionchain_collector | grep -i "price\|exchange"
 
 **Check 1: Verify PostgreSQL is running**
 ```bash
-docker-compose ps postgres
+docker compose ps postgres
 # Should show "Up" and "healthy"
 ```
 
 **Check 2: Check database logs**
 ```bash
-docker-compose logs postgres
+docker compose logs postgres
 ```
 
 **Check 3: Test connection**
@@ -280,7 +280,7 @@ PROMETHEUS_PORT=9091
 ## Getting Help
 
 1. **Check service status:** `./status.sh`
-2. **Check logs:** `docker-compose logs [service]`
+2. **Check logs:** `docker compose logs [service]`
 3. **Verify configuration:** `cat .ports.json`
 4. **Test connectivity:** `curl http://localhost:PORT`
 

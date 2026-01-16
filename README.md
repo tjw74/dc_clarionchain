@@ -209,12 +209,12 @@ The default dashboard includes:
 
 1. Start services:
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
 2. View logs:
 ```bash
-docker-compose logs -f collector
+docker compose logs -f collector
 ```
 
 3. Stop services:

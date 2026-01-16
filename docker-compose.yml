@@ -90,6 +90,7 @@ services:
     volumes:
       - ./collector:/app/collector
       - ./logs:/app/logs
+      - /var/run/docker.sock:/var/run/docker.sock:ro
     networks:
       - clarionchain_network
     depends_on:
@@ -97,6 +98,38 @@ services:
         condition: service_healthy
       prometheus:
         condition: service_started
+    restart: unless-stopped
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:latest
+    container_name: dc_clarionchain_cadvisor
+    expose:
+      - "8080"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    networks:
+      - clarionchain_network
+    restart: unless-stopped
+
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: dc_clarionchain_node_exporter
+    expose:
+      - "9100"
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.sysfs=/host/sys'
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+    networks:
+      - clarionchain_network
     restart: unless-stopped
 
 volumes:
