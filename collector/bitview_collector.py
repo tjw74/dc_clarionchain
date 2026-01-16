@@ -19,7 +19,8 @@ class BitViewCollector:
         self.essential_metrics = [
             'price_close', 'price_open', 'price_high', 'price_low', 
             'market_cap', 'realized_cap', 'supply', 'hash_rate', 
-            'difficulty', 'block_count', 'fee_sum'
+            'difficulty', 'block_count', 'fee_sum',
+            'realized_price', 'true_market_mean', 'vaulted_price'
         ]
         self.time_windows = {
             '30d': 30,
