@@ -185,7 +185,7 @@
         ]
       },
       "gridPos": {
-        "h": 20,
+        "h": 12,
         "w": 24,
         "x": 0,
         "y": 0
@@ -243,6 +243,157 @@
         }
       ],
       "title": "MVRV Ratio",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "left",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "tooltip": false,
+              "viz": false,
+              "legend": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short",
+          "noValue": "Loading Data..."
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "MVRV Z-Score"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#5794F2",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "centerline"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "white",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [
+                    10,
+                    10
+                  ],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "tooltip": false,
+                  "viz": false,
+                  "legend": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 12
+      },
+      "id": 2,
+      "options": {
+        "legend": {
+          "calcs": [
+            "last"
+          ],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres"
+          },
+          "format": "time_series",
+          "rawSql": "SELECT \n  date::timestamp as time,\n  CASE \n    WHEN stddev_value > 0 THEN (ratio - mean_value) / stddev_value\n    ELSE NULL\n  END as \"MVRV Z-Score\"\nFROM (\n  SELECT \n    mc.date,\n    CASE \n      WHEN rc.value > 0 THEN mc.value / rc.value \n      ELSE NULL \n    END as ratio,\n    AVG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (\n      ORDER BY mc.date ASC \n      ROWS BETWEEN 729 PRECEDING AND CURRENT ROW\n    ) as mean_value,\n    STDDEV(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (\n      ORDER BY mc.date ASC \n      ROWS BETWEEN 729 PRECEDING AND CURRENT ROW\n    ) as stddev_value\n  FROM metric_market_cap mc\n  JOIN metric_realized_cap rc ON mc.date = rc.date\n  ORDER BY mc.date ASC\n) subquery\nWHERE ratio IS NOT NULL\nORDER BY date ASC",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres"
+          },
+          "format": "time_series",
+          "rawSql": "SELECT \n  date::timestamp as time,\n  0.0 as centerline\nFROM metric_market_cap\nORDER BY date ASC",
+          "refId": "B"
+        }
+      ],
+      "title": "MVRV Z-Score (2-Year Rolling Window)",
       "type": "timeseries"
     }
   ],
