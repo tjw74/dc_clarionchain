@@ -6,24 +6,24 @@ export async function GET() {
     const result = await pool.query(`
       SELECT
         pc.date::timestamp as timestamp,
-        po.value as open,
-        ph.value as high,
-        pl.value as low,
-        pc.value as close
+        pc.value as close,
+        rp.value as realized_price,
+        tmm.value as true_market_mean,
+        vp.value as vaulted_price
       FROM metric_price_close pc
-      JOIN metric_price_open po ON pc.date = po.date
-      JOIN metric_price_high ph ON pc.date = ph.date
-      JOIN metric_price_low pl ON pc.date = pl.date
+      LEFT JOIN metric_realized_price rp ON pc.date = rp.date
+      LEFT JOIN metric_true_market_mean tmm ON pc.date = tmm.date
+      LEFT JOIN metric_vaulted_price vp ON pc.date = vp.date
       ORDER BY pc.date DESC
       LIMIT 1000
     `)
 
     const data = result.rows.map((row) => ({
       timestamp: new Date(row.timestamp).toISOString(),
-      open: parseFloat(row.open),
-      high: parseFloat(row.high),
-      low: parseFloat(row.low),
-      close: parseFloat(row.close),
+      close: row.close ? parseFloat(row.close) : null,
+      realized_price: row.realized_price ? parseFloat(row.realized_price) : null,
+      true_market_mean: row.true_market_mean ? parseFloat(row.true_market_mean) : null,
+      vaulted_price: row.vaulted_price ? parseFloat(row.vaulted_price) : null,
     }))
 
     return NextResponse.json(data.reverse())
