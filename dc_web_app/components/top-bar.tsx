@@ -74,9 +74,11 @@ export function TopBar({ onMenuClick }: TopBarProps) {
         </Button>
         <div className="flex items-center gap-4 flex-1">
           <div className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded bg-primary flex items-center justify-center">
-              <span className="text-primary-foreground text-sm font-bold">CC</span>
-            </div>
+            <img 
+              src="/web-app/logo.svg" 
+              alt="ClarionChain" 
+              className="h-8 w-8"
+            />
             <h1 className="text-xl font-semibold">ClarionChain</h1>
           </div>
           <div className="flex-1 flex items-center justify-end gap-6 text-sm">

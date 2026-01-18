@@ -8,6 +8,9 @@ const inter = Inter({ subsets: ["latin"] })
 export const metadata: Metadata = {
   title: "ClarionChain - Bitcoin Analytics",
   description: "Bitcoin data analytics and visualization platform",
+  icons: {
+    icon: "/web-app/favicon.ico",
+  },
 }
 
 export default function RootLayout({

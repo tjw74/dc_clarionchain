@@ -25,7 +25,7 @@ function formatCurrency(value: number): string {
 export function PriceModelsChart() {
   const [data, setData] = useState<PriceData[]>([])
   const [loading, setLoading] = useState(true)
-  const [timeRange, setTimeRange] = useState<[number, number]>([0, 100]) // Percentage range [start, end]
+  const [timeRange, setTimeRange] = useState<[number, number]>([35, 100]) // Percentage range [start, end] - shows last 65% by default
 
   useEffect(() => {
     async function fetchData() {
