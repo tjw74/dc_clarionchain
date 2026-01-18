@@ -4,7 +4,7 @@
   },
   "editable": true,
   "fiscalYearStartMonth": 0,
-  "graphTooltip": 0,
+  "graphTooltip": 1,
   "id": null,
   "links": [],
   "liveNow": false,
@@ -185,7 +185,7 @@
         ]
       },
       "gridPos": {
-        "h": 12,
+        "h": 18,
         "w": 24,
         "x": 0,
         "y": 0
@@ -259,7 +259,7 @@
             "axisCenteredZero": false,
             "axisColorMode": "text",
             "axisLabel": "",
-            "axisPlacement": "left",
+            "axisPlacement": "right",
             "barAlignment": 0,
             "drawStyle": "line",
             "fillOpacity": 0,
@@ -295,22 +295,74 @@
               }
             ]
           },
-          "unit": "short",
+          "unit": "currencyUSD",
           "noValue": "Loading Data..."
         },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "MVRV Z-Score"
+              "options": "market_value"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
-                  "fixedColor": "#5794F2",
+                  "fixedColor": "blue",
                   "mode": "fixed"
                 }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "realized_value"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "yellow",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "mvrv_ratio"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "rgba(0, 255, 0, 0.25)",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "left"
+              },
+              {
+                "id": "custom.scaleDistribution",
+                "value": {
+                  "type": "linear"
+                }
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "unit",
+                "value": "none"
               }
             ]
           },
@@ -328,6 +380,10 @@
                 }
               },
               {
+                "id": "custom.axisPlacement",
+                "value": "left"
+              },
+              {
                 "id": "custom.lineStyle",
                 "value": {
                   "dash": [
@@ -342,6 +398,16 @@
                 "value": 1
               },
               {
+                "id": "custom.scaleDistribution",
+                "value": {
+                  "type": "linear"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
                 "id": "custom.hideFrom",
                 "value": {
                   "tooltip": false,
@@ -354,10 +420,10 @@
         ]
       },
       "gridPos": {
-        "h": 8,
+        "h": 12,
         "w": 24,
         "x": 0,
-        "y": 12
+        "y": 18
       },
       "id": 2,
       "options": {
@@ -380,8 +446,9 @@
             "uid": "postgres"
           },
           "format": "time_series",
-          "rawSql": "SELECT \n  date::timestamp as time,\n  CASE \n    WHEN stddev_value > 0 THEN (ratio - mean_value) / stddev_value\n    ELSE NULL\n  END as \"MVRV Z-Score\"\nFROM (\n  SELECT \n    mc.date,\n    CASE \n      WHEN rc.value > 0 THEN mc.value / rc.value \n      ELSE NULL \n    END as ratio,\n    AVG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (\n      ORDER BY mc.date ASC \n      ROWS BETWEEN 729 PRECEDING AND CURRENT ROW\n    ) as mean_value,\n    STDDEV(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (\n      ORDER BY mc.date ASC \n      ROWS BETWEEN 729 PRECEDING AND CURRENT ROW\n    ) as stddev_value\n  FROM metric_market_cap mc\n  JOIN metric_realized_cap rc ON mc.date = rc.date\n  ORDER BY mc.date ASC\n) subquery\nWHERE ratio IS NOT NULL\nORDER BY date ASC",
-          "refId": "A"
+          "rawSql": "SELECT \n  date::timestamp as time,\n  CASE \n    WHEN stddev_2y > 0 THEN (ratio - mean_2y) / stddev_2y\n    ELSE NULL\n  END as \"MVRV Z-Score (Two-Year)\",\n  CASE \n    WHEN stddev_4y > 0 THEN (ratio - mean_4y) / stddev_4y\n    ELSE NULL\n  END as \"MVRV Z-Score (4-Year)\",\n  CASE \n    WHEN stddev_full > 0 THEN (ratio - mean_full) / stddev_full\n    ELSE NULL\n  END as \"MVRV Z-Score (Full History)\"\nFROM (\n  SELECT \n    mc.date,\n    CASE \n      WHEN rc.value > 0 THEN mc.value / rc.value \n      ELSE NULL \n    END as ratio,\n    AVG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (\n      ORDER BY mc.date ASC \n      ROWS BETWEEN 729 PRECEDING AND CURRENT ROW\n    ) as mean_2y,\n    STDDEV(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (\n      ORDER BY mc.date ASC \n      ROWS BETWEEN 729 PRECEDING AND CURRENT ROW\n    ) as stddev_2y,\n    AVG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (\n      ORDER BY mc.date ASC \n      ROWS BETWEEN 1459 PRECEDING AND CURRENT ROW\n    ) as mean_4y,\n    STDDEV(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (\n      ORDER BY mc.date ASC \n      ROWS BETWEEN 1459 PRECEDING AND CURRENT ROW\n    ) as stddev_4y,\n    AVG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (\n      ORDER BY mc.date ASC \n      ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n    ) as mean_full,\n    STDDEV(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (\n      ORDER BY mc.date ASC \n      ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n    ) as stddev_full\n  FROM metric_market_cap mc\n  JOIN metric_realized_cap rc ON mc.date = rc.date\n  ORDER BY mc.date ASC\n) subquery\nWHERE ratio IS NOT NULL\nORDER BY date ASC",
+          "refId": "A",
+          "hide": false
         },
         {
           "datasource": {
@@ -393,7 +460,7 @@
           "refId": "B"
         }
       ],
-      "title": "MVRV Z-Score (2-Year Rolling Window)",
+      "title": "MVRV Z-Score",
       "type": "timeseries"
     }
   ],
