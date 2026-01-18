@@ -52,6 +52,7 @@ services:
       - clarionchain_network
     depends_on:
       - grafana
+      - webui
     restart: unless-stopped
 
   grafana:
@@ -130,6 +131,27 @@ services:
       - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
     networks:
       - clarionchain_network
+    restart: unless-stopped
+
+  webui:
+    build:
+      context: ./dc_web_app
+      dockerfile: Dockerfile
+    container_name: dc_clarionchain_webui
+    expose:
+      - "3000"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: clarionchain
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      NODE_ENV: production
+    networks:
+      - clarionchain_network
+    depends_on:
+      postgres:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:
