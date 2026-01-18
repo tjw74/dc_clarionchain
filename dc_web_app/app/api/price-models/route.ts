@@ -14,8 +14,7 @@ export async function GET() {
       LEFT JOIN metric_realized_price rp ON pc.date = rp.date
       LEFT JOIN metric_true_market_mean tmm ON pc.date = tmm.date
       LEFT JOIN metric_vaulted_price vp ON pc.date = vp.date
-      ORDER BY pc.date DESC
-      LIMIT 1000
+      ORDER BY pc.date ASC
     `)
 
     const data = result.rows.map((row) => ({
@@ -26,7 +25,7 @@ export async function GET() {
       vaulted_price: row.vaulted_price ? parseFloat(row.vaulted_price) : null,
     }))
 
-    return NextResponse.json(data.reverse())
+    return NextResponse.json(data)
   } catch (error) {
     console.error("Error fetching price models:", error)
     return NextResponse.json(

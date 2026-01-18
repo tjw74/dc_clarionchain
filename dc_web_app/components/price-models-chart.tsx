@@ -16,13 +16,16 @@ function formatCurrency(value: number): string {
     return `$${(value / 1000000).toFixed(1)}M`
   } else if (value >= 1000) {
     return `$${(value / 1000).toFixed(0)}K`
+  } else if (value >= 1) {
+    return `$${value.toFixed(1)}`
   }
-  return `$${value.toFixed(0)}`
+  return `$${value.toFixed(2)}`
 }
 
 export function PriceModelsChart() {
   const [data, setData] = useState<PriceData[]>([])
   const [loading, setLoading] = useState(true)
+  const [timeRange, setTimeRange] = useState<[number, number]>([0, 100]) // Percentage range [start, end]
 
   useEffect(() => {
     async function fetchData() {
@@ -41,14 +44,22 @@ export function PriceModelsChart() {
     fetchData()
   }, [])
 
+  // Filter data based on time range
+  const filteredData = useMemo(() => {
+    if (data.length === 0) return []
+    const startIndex = Math.floor((timeRange[0] / 100) * data.length)
+    const endIndex = Math.ceil((timeRange[1] / 100) * data.length)
+    return data.slice(startIndex, endIndex)
+  }, [data, timeRange])
+
   // Transform data to log base 2 space for display and calculate domain
   const { transformedData, yAxisDomain } = useMemo(() => {
-    const transformed = data.map((d) => ({
+    const transformed = filteredData.map((d) => ({
       timestamp: d.timestamp,
-      close: d.close ? Math.log2(d.close) : null,
-      realized_price: d.realized_price ? Math.log2(d.realized_price) : null,
-      true_market_mean: d.true_market_mean ? Math.log2(d.true_market_mean) : null,
-      vaulted_price: d.vaulted_price ? Math.log2(d.vaulted_price) : null,
+      close: d.close && d.close > 0 ? Math.log2(d.close) : null,
+      realized_price: d.realized_price && d.realized_price > 0 ? Math.log2(d.realized_price) : null,
+      true_market_mean: d.true_market_mean && d.true_market_mean > 0 ? Math.log2(d.true_market_mean) : null,
+      vaulted_price: d.vaulted_price && d.vaulted_price > 0 ? Math.log2(d.vaulted_price) : null,
     }))
 
     // Calculate min and max from all log-transformed values
@@ -57,7 +68,7 @@ export function PriceModelsChart() {
       d.realized_price,
       d.true_market_mean,
       d.vaulted_price,
-    ]).filter((v): v is number => v !== null && isFinite(v))
+    ]).filter((v): v is number => v !== null && isFinite(v) && !isNaN(v))
 
     if (allValues.length === 0) {
       return { transformedData: transformed, yAxisDomain: [0, 1] }
@@ -71,7 +82,7 @@ export function PriceModelsChart() {
     const domain = [minValue - padding, maxValue + padding]
 
     return { transformedData: transformed, yAxisDomain: domain }
-  }, [data])
+  }, [filteredData])
 
   // Custom tick formatter that converts log2 values back to original scale
   const log2TickFormatter = (value: number) => {
@@ -94,6 +105,15 @@ export function PriceModelsChart() {
     return `${year}-${month}`
   }
 
+  // Format tooltip label (timestamp) to show year, month, and day
+  const formatTooltipLabel = (label: string) => {
+    const date = new Date(label)
+    const year = date.getFullYear()
+    const month = String(date.getMonth() + 1).padStart(2, '0')
+    const day = String(date.getDate()).padStart(2, '0')
+    return `${year}-${month}-${day}`
+  }
+
   if (loading) {
     return <div className="text-center py-12 text-muted-foreground">Loading price data...</div>
   }
@@ -102,9 +122,45 @@ export function PriceModelsChart() {
     return <div className="text-center py-12 text-muted-foreground">No price data available</div>
   }
 
+  // Time range slider handlers
+  const handleSliderChange = (index: 0 | 1, value: number) => {
+    const newRange: [number, number] = [...timeRange]
+    newRange[index] = Math.max(0, Math.min(100, value))
+    
+    // Ensure start <= end
+    if (index === 0 && newRange[0] > newRange[1]) {
+      newRange[1] = newRange[0]
+    } else if (index === 1 && newRange[1] < newRange[0]) {
+      newRange[0] = newRange[1]
+    }
+    
+    setTimeRange(newRange)
+  }
+
+  const handleMouseDown = (index: 0 | 1, e: React.MouseEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    const slider = e.currentTarget.parentElement
+    if (!slider) return
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const rect = slider.getBoundingClientRect()
+      const percent = ((e.clientX - rect.left) / rect.width) * 100
+      handleSliderChange(index, percent)
+    }
+
+    const handleMouseUp = () => {
+      document.removeEventListener('mousemove', handleMouseMove)
+      document.removeEventListener('mouseup', handleMouseUp)
+    }
+
+    document.addEventListener('mousemove', handleMouseMove)
+    document.addEventListener('mouseup', handleMouseUp)
+  }
+
   return (
-    <div className="w-full h-[600px]">
-      <ResponsiveContainer width="100%" height="100%">
+    <div className="w-full space-y-4">
+      <div className="w-full h-[600px]">
+        <ResponsiveContainer width="100%" height="100%">
         <LineChart data={transformedData}>
           <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
           <XAxis
@@ -130,6 +186,7 @@ export function PriceModelsChart() {
               borderRadius: "var(--radius)",
             }}
             formatter={tooltipFormatter}
+            labelFormatter={formatTooltipLabel}
           />
           <Legend />
           <Line
@@ -170,6 +227,22 @@ export function PriceModelsChart() {
           />
         </LineChart>
       </ResponsiveContainer>
+      </div>
+      
+      {/* Time Range Slider */}
+      <div className="relative w-full h-2">
+        <div className="absolute w-full h-0.5 bg-gray-600 top-1/2 -translate-y-1/2"></div>
+        <div
+          className="absolute h-4 w-4 bg-white rounded-full cursor-pointer top-1/2 -translate-y-1/2 -translate-x-1/2 z-10"
+          style={{ left: `${timeRange[0]}%` }}
+          onMouseDown={(e) => handleMouseDown(0, e)}
+        ></div>
+        <div
+          className="absolute h-4 w-4 bg-white rounded-full cursor-pointer top-1/2 -translate-y-1/2 -translate-x-1/2 z-10"
+          style={{ left: `${timeRange[1]}%` }}
+          onMouseDown={(e) => handleMouseDown(1, e)}
+        ></div>
+      </div>
     </div>
   )
 }
