@@ -13,6 +13,7 @@ from prometheus_client import start_http_server
 from collector.bitview_collector import BitViewCollector
 from collector.price_stream import PriceStream
 from collector.mempool_collector import MempoolCollector
+from collector.strategy_collector import StrategyCollector
 
 # Status collector requires docker module - import lazily
 STATUS_COLLECTOR_AVAILABLE = False
@@ -55,11 +56,13 @@ class CollectorService:
         # Pass running flag reference to price_stream for proper synchronization
         price_stream = PriceStream(running_flag=self.running)
         mempool_collector = MempoolCollector()
+        strategy_collector = StrategyCollector()
         
         self.collectors = [
             bitview_collector,
             price_stream,
-            mempool_collector
+            mempool_collector,
+            strategy_collector
         ]
         
         # Add status collector if available
