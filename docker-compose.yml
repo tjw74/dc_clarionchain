@@ -87,7 +87,7 @@ services:
       DB_URL: postgresql://postgres:postgres@postgres:5432/clarionchain
       BITVIEW_API_URL: ${BITVIEW_API_URL:-https://bitview.space}
       PROMETHEUS_PUSHGATEWAY: http://prometheus:9090
-      COLLECTION_INTERVAL: ${COLLECTION_INTERVAL:-3600}
+      COLLECTION_INTERVAL: ${COLLECTION_INTERVAL:-900}
     volumes:
       - ./collector:/app/collector
       - ./logs:/app/logs
