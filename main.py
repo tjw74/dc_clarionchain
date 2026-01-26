@@ -15,6 +15,9 @@ from collector.price_stream import PriceStream
 from collector.mempool_collector import MempoolCollector
 from collector.strategy_collector import StrategyCollector
 
+# Mempool collector disabled - will be re-enabled later with proper data management
+MEMPOOL_COLLECTOR_ENABLED = False
+
 # Status collector requires docker module - import lazily
 STATUS_COLLECTOR_AVAILABLE = False
 try:
@@ -55,15 +58,21 @@ class CollectorService:
         bitview_collector = BitViewCollector()
         # Pass running flag reference to price_stream for proper synchronization
         price_stream = PriceStream(running_flag=self.running)
-        mempool_collector = MempoolCollector()
         strategy_collector = StrategyCollector()
         
         self.collectors = [
             bitview_collector,
             price_stream,
-            mempool_collector,
             strategy_collector
         ]
+        
+        # Mempool collector disabled - will be re-enabled later with proper data management
+        if MEMPOOL_COLLECTOR_ENABLED:
+            mempool_collector = MempoolCollector()
+            self.collectors.append(mempool_collector)
+            print("Mempool collector enabled", flush=True)
+        else:
+            print("Mempool collector disabled (will be re-enabled later with proper data management)", flush=True)
         
         # Add status collector if available
         if STATUS_COLLECTOR_AVAILABLE:
