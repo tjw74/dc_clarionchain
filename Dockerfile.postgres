@@ -1,0 +1,24 @@
+FROM postgres:16
+
+# Install build dependencies and SSL certificates for pg_cron
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    postgresql-server-dev-16 \
+    gcc \
+    make \
+    git \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install pg_cron (using latest stable version)
+RUN git clone --branch v1.6.7 https://github.com/citusdata/pg_cron.git /tmp/pg_cron && \
+    cd /tmp/pg_cron && \
+    make && \
+    make install && \
+    cd / && \
+    rm -rf /tmp/pg_cron && \
+    apt-get purge -y gcc make git postgresql-server-dev-16 && \
+    apt-get autoremove -y && \
+    rm -rf /var/lib/apt/lists/*
+
+# Copy custom postgresql.conf
+COPY postgresql.conf /etc/postgresql/postgresql.conf

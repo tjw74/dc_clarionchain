@@ -102,3 +102,38 @@ CREATE TABLE IF NOT EXISTS container_logs (
 CREATE INDEX IF NOT EXISTS idx_container_logs_container_name ON container_logs(container_name);
 CREATE INDEX IF NOT EXISTS idx_container_logs_timestamp ON container_logs(timestamp DESC);
 CREATE INDEX IF NOT EXISTS idx_container_logs_level ON container_logs(log_level);
+
+-- Enable pg_cron extension for scheduled maintenance
+CREATE EXTENSION IF NOT EXISTS pg_cron;
+
+-- Function to vacuum all user tables
+CREATE OR REPLACE FUNCTION vacuum_all_tables()
+RETURNS void AS $$
+DECLARE
+    table_record RECORD;
+BEGIN
+    FOR table_record IN 
+        SELECT schemaname, tablename 
+        FROM pg_tables 
+        WHERE schemaname = 'public'
+    LOOP
+        EXECUTE format('VACUUM ANALYZE %I.%I', table_record.schemaname, table_record.tablename);
+    END LOOP;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Schedule daily VACUUM ANALYZE on all tables at 2 AM
+-- This prevents XID wraparound and keeps tables optimized
+SELECT cron.schedule(
+    'daily-vacuum-analyze',
+    '0 2 * * *',
+    $$SELECT vacuum_all_tables()$$
+);
+
+-- Schedule weekly VACUUM FULL on high-write tables (runs Sunday at 3 AM)
+-- This reclaims disk space more aggressively on tables that accumulate data quickly
+SELECT cron.schedule(
+    'weekly-vacuum-full',
+    '0 3 * * 0',
+    $$VACUUM FULL ANALYZE exchange_prices, container_logs$$
+);
