@@ -140,7 +140,7 @@
               {
                 "id": "color",
                 "value": {
-                  "fixedColor": "white",
+                  "fixedColor": "rgba(255, 255, 255, 0.5)",
                   "mode": "fixed"
                 }
               },
@@ -295,29 +295,41 @@
               }
             ]
           },
-          "unit": "currencyUSD",
+          "unit": "short",
           "noValue": "Loading Data..."
         },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "market_value"
+              "options": "MVRV Z-Score (Two-Year)"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
-                  "fixedColor": "blue",
+                  "fixedColor": "green",
                   "mode": "fixed"
                 }
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "unit",
+                "value": "short"
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "realized_value"
+              "options": "MVRV Z-Score (4-Year)"
             },
             "properties": [
               {
@@ -326,43 +338,45 @@
                   "fixedColor": "yellow",
                   "mode": "fixed"
                 }
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              },
+              {
+                "id": "unit",
+                "value": "short"
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "mvrv_ratio"
+              "options": "MVRV Z-Score (Full History)"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
-                  "fixedColor": "rgba(0, 255, 0, 0.25)",
+                  "fixedColor": "blue",
                   "mode": "fixed"
                 }
               },
               {
                 "id": "custom.axisPlacement",
-                "value": "left"
-              },
-              {
-                "id": "custom.scaleDistribution",
-                "value": {
-                  "type": "linear"
-                }
-              },
-              {
-                "id": "custom.fillOpacity",
-                "value": 0
+                "value": "right"
               },
               {
                 "id": "custom.lineWidth",
-                "value": 2
+                "value": 1
               },
               {
                 "id": "unit",
-                "value": "none"
+                "value": "short"
               }
             ]
           },
@@ -375,13 +389,17 @@
               {
                 "id": "color",
                 "value": {
-                  "fixedColor": "white",
+                  "fixedColor": "rgba(255, 255, 255, 0.5)",
                   "mode": "fixed"
                 }
               },
               {
                 "id": "custom.axisPlacement",
-                "value": "left"
+                "value": "right"
+              },
+              {
+                "id": "custom.axisCenteredZero",
+                "value": true
               },
               {
                 "id": "custom.lineStyle",
@@ -405,7 +423,7 @@
               },
               {
                 "id": "unit",
-                "value": "none"
+                "value": "short"
               },
               {
                 "id": "custom.hideFrom",
