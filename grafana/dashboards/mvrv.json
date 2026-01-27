@@ -67,7 +67,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "market_value"
+              "options": "Market Value"
             },
             "properties": [
               {
@@ -82,7 +82,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "realized_value"
+              "options": "Realized Value"
             },
             "properties": [
               {
@@ -97,7 +97,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "mvrv_ratio"
+              "options": "MVRV Ratio"
             },
             "properties": [
               {
@@ -134,7 +134,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "centerline"
+              "options": "Centerline"
             },
             "properties": [
               {
@@ -211,7 +211,7 @@
             "uid": "postgres"
           },
           "format": "time_series",
-          "rawSql": "SELECT date::timestamp as time, value as market_value FROM metric_market_cap ORDER BY date ASC",
+          "rawSql": "SELECT date::timestamp as time, value as \"Market Value\" FROM metric_market_cap ORDER BY date ASC",
           "refId": "A"
         },
         {
@@ -220,7 +220,7 @@
             "uid": "postgres"
           },
           "format": "time_series",
-          "rawSql": "SELECT date::timestamp as time, value as realized_value FROM metric_realized_cap ORDER BY date ASC",
+          "rawSql": "SELECT date::timestamp as time, value as \"Realized Value\" FROM metric_realized_cap ORDER BY date ASC",
           "refId": "B"
         },
         {
@@ -229,7 +229,7 @@
             "uid": "postgres"
           },
           "format": "time_series",
-          "rawSql": "SELECT \n  mc.date::timestamp as time,\n  CASE \n    WHEN rc.value > 0 THEN mc.value / rc.value \n    ELSE NULL \n  END as mvrv_ratio\nFROM metric_market_cap mc\nJOIN metric_realized_cap rc ON mc.date = rc.date\nORDER BY mc.date ASC",
+          "rawSql": "SELECT \n  mc.date::timestamp as time,\n  CASE \n    WHEN rc.value > 0 THEN mc.value / rc.value \n    ELSE NULL \n  END as \"MVRV Ratio\"\nFROM metric_market_cap mc\nJOIN metric_realized_cap rc ON mc.date = rc.date\nORDER BY mc.date ASC",
           "refId": "C"
         },
         {
@@ -238,7 +238,7 @@
             "uid": "postgres"
           },
           "format": "time_series",
-          "rawSql": "SELECT \n  date::timestamp as time,\n  1.0 as centerline\nFROM metric_market_cap\nORDER BY date ASC",
+          "rawSql": "SELECT \n  date::timestamp as time,\n  1.0 as \"Centerline\"\nFROM metric_market_cap\nORDER BY date ASC",
           "refId": "D"
         }
       ],
