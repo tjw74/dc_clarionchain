@@ -464,7 +464,7 @@
             "uid": "postgres"
           },
           "format": "time_series",
-          "rawSql": "SELECT \n  date::timestamp as time,\n  CASE \n    WHEN stddev_2y > 0 THEN (ratio - mean_2y) / stddev_2y\n    ELSE NULL\n  END as \"MVRV Z-Score (Two-Year)\",\n  CASE \n    WHEN stddev_4y > 0 THEN (ratio - mean_4y) / stddev_4y\n    ELSE NULL\n  END as \"MVRV Z-Score (4-Year)\",\n  CASE \n    WHEN stddev_full > 0 THEN (ratio - mean_full) / stddev_full\n    ELSE NULL\n  END as \"MVRV Z-Score (Full History)\"\nFROM (\n  SELECT \n    mc.date,\n    CASE \n      WHEN rc.value > 0 THEN mc.value / rc.value \n      ELSE NULL \n    END as ratio,\n    AVG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (\n      ORDER BY mc.date ASC \n      ROWS BETWEEN 729 PRECEDING AND CURRENT ROW\n    ) as mean_2y,\n    STDDEV(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (\n      ORDER BY mc.date ASC \n      ROWS BETWEEN 729 PRECEDING AND CURRENT ROW\n    ) as stddev_2y,\n    AVG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (\n      ORDER BY mc.date ASC \n      ROWS BETWEEN 1459 PRECEDING AND CURRENT ROW\n    ) as mean_4y,\n    STDDEV(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (\n      ORDER BY mc.date ASC \n      ROWS BETWEEN 1459 PRECEDING AND CURRENT ROW\n    ) as stddev_4y,\n    AVG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (\n      ORDER BY mc.date ASC \n      ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n    ) as mean_full,\n    STDDEV(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (\n      ORDER BY mc.date ASC \n      ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n    ) as stddev_full\n  FROM metric_market_cap mc\n  JOIN metric_realized_cap rc ON mc.date = rc.date\n  ORDER BY mc.date ASC\n) subquery\nWHERE ratio IS NOT NULL\nORDER BY date ASC",
+          "rawSql": "SELECT \n  date::timestamp as time,\n  CASE \n    WHEN 'Two-Year' = ANY(ARRAY[${zscore_range:sqlstring}]) OR 'All' = ANY(ARRAY[${zscore_range:sqlstring}]) THEN\n      CASE WHEN stddev_2y > 0 THEN (ratio - mean_2y) / stddev_2y ELSE NULL END\n    ELSE NULL\n  END as \"MVRV Z-Score (Two-Year)\",\n  CASE \n    WHEN '4-Year' = ANY(ARRAY[${zscore_range:sqlstring}]) OR 'All' = ANY(ARRAY[${zscore_range:sqlstring}]) THEN\n      CASE WHEN stddev_4y > 0 THEN (ratio - mean_4y) / stddev_4y ELSE NULL END\n    ELSE NULL\n  END as \"MVRV Z-Score (4-Year)\",\n  CASE \n    WHEN 'Full History' = ANY(ARRAY[${zscore_range:sqlstring}]) OR 'All' = ANY(ARRAY[${zscore_range:sqlstring}]) THEN\n      CASE WHEN stddev_full > 0 THEN (ratio - mean_full) / stddev_full ELSE NULL END\n    ELSE NULL\n  END as \"MVRV Z-Score (Full History)\"\nFROM (\n  SELECT \n    mc.date,\n    CASE \n      WHEN rc.value > 0 THEN mc.value / rc.value \n      ELSE NULL \n    END as ratio,\n    AVG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (\n      ORDER BY mc.date ASC \n      ROWS BETWEEN 729 PRECEDING AND CURRENT ROW\n    ) as mean_2y,\n    STDDEV(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (\n      ORDER BY mc.date ASC \n      ROWS BETWEEN 729 PRECEDING AND CURRENT ROW\n    ) as stddev_2y,\n    AVG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (\n      ORDER BY mc.date ASC \n      ROWS BETWEEN 1459 PRECEDING AND CURRENT ROW\n    ) as mean_4y,\n    STDDEV(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (\n      ORDER BY mc.date ASC \n      ROWS BETWEEN 1459 PRECEDING AND CURRENT ROW\n    ) as stddev_4y,\n    AVG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (\n      ORDER BY mc.date ASC \n      ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n    ) as mean_full,\n    STDDEV(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (\n      ORDER BY mc.date ASC \n      ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n    ) as stddev_full\n  FROM metric_market_cap mc\n  JOIN metric_realized_cap rc ON mc.date = rc.date\n  ORDER BY mc.date ASC\n) subquery\nWHERE ratio IS NOT NULL\nORDER BY date ASC",
           "refId": "A",
           "hide": false
         },
@@ -491,7 +491,46 @@
     "on-chain"
   ],
   "templating": {
-    "list": []
+    "list": [
+      {
+        "current": {
+          "selected": true,
+          "text": "4-Year",
+          "value": "4-Year"
+        },
+        "hide": 0,
+        "includeAll": false,
+        "label": "Z-Score Range",
+        "multi": true,
+        "name": "zscore_range",
+        "options": [
+          {
+            "selected": false,
+            "text": "All",
+            "value": "All"
+          },
+          {
+            "selected": false,
+            "text": "Two-Year",
+            "value": "Two-Year"
+          },
+          {
+            "selected": true,
+            "text": "4-Year",
+            "value": "4-Year"
+          },
+          {
+            "selected": false,
+            "text": "Full History",
+            "value": "Full History"
+          }
+        ],
+        "query": "All,Two-Year,4-Year,Full History",
+        "queryValue": "",
+        "skipUrlSync": false,
+        "type": "custom"
+      }
+    ]
   },
   "time": {
     "from": "now-10y",
