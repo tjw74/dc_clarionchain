@@ -211,7 +211,7 @@
           "refId": "E"
         }
       ],
-      "title": "Bitcoin Price Models",
+      "title": "Price Models",
       "type": "timeseries"
     },
     {
@@ -329,7 +329,7 @@
   },
   "timepicker": {},
   "timezone": "",
-  "title": "Bitcoin Price Models",
+  "title": "Price Models",
   "uid": "bitcoin-price-models",
   "version": 1,
   "weekStart": ""
