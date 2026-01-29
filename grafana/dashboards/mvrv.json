@@ -545,7 +545,7 @@
             "uid": "postgres"
           },
           "format": "time_series",
-          "rawSql": "SELECT \n  date::timestamp as time,\n  CASE \n    WHEN 'Two-Year' = ANY(ARRAY[${zscore_range:sqlstring}]) OR 'All' = ANY(ARRAY[${zscore_range:sqlstring}]) THEN\n      CASE WHEN stddev_2y > 0 THEN (ratio - mean_2y) / stddev_2y ELSE NULL END\n    ELSE NULL\n  END as \"MVRV Z-Score (Two-Year)\",\n  CASE \n    WHEN '4-Year' = ANY(ARRAY[${zscore_range:sqlstring}]) OR 'All' = ANY(ARRAY[${zscore_range:sqlstring}]) THEN\n      CASE WHEN stddev_4y > 0 THEN (ratio - mean_4y) / stddev_4y ELSE NULL END\n    ELSE NULL\n  END as \"MVRV Z-Score (4-Year)\",\n  CASE \n    WHEN 'Full History' = ANY(ARRAY[${zscore_range:sqlstring}]) OR 'All' = ANY(ARRAY[${zscore_range:sqlstring}]) THEN\n      CASE WHEN stddev_full > 0 THEN (ratio - mean_full) / stddev_full ELSE NULL END\n    ELSE NULL\n  END as \"MVRV Z-Score (Full History)\",\n  CASE \n    WHEN 'Delta Gradient 30' = ANY(ARRAY[${zscore_range:sqlstring}]) OR 'All' = ANY(ARRAY[${zscore_range:sqlstring}]) THEN ratio - ratio_lag30\n    ELSE NULL\n  END as \"Delta Gradient 30\",\n  CASE \n    WHEN 'Delta Gradient 90' = ANY(ARRAY[${zscore_range:sqlstring}]) OR 'All' = ANY(ARRAY[${zscore_range:sqlstring}]) THEN ratio - ratio_lag90\n    ELSE NULL\n  END as \"Delta Gradient 90\",\n  CASE \n    WHEN 'Delta Gradient 180' = ANY(ARRAY[${zscore_range:sqlstring}]) OR 'All' = ANY(ARRAY[${zscore_range:sqlstring}]) THEN ratio - ratio_lag180\n    ELSE NULL\n  END as \"Delta Gradient 180\"\nFROM (\n  SELECT \n    mc.date,\n    CASE \n      WHEN rc.value > 0 THEN mc.value / rc.value \n      ELSE NULL \n    END as ratio,\n    LAG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END, 30) OVER (ORDER BY mc.date ASC) as ratio_lag30,\n    LAG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END, 90) OVER (ORDER BY mc.date ASC) as ratio_lag90,\n    LAG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END, 180) OVER (ORDER BY mc.date ASC) as ratio_lag180,\n    AVG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (\n      ORDER BY mc.date ASC \n      ROWS BETWEEN 729 PRECEDING AND CURRENT ROW\n    ) as mean_2y,\n    STDDEV(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (\n      ORDER BY mc.date ASC \n      ROWS BETWEEN 729 PRECEDING AND CURRENT ROW\n    ) as stddev_2y,\n    AVG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (\n      ORDER BY mc.date ASC \n      ROWS BETWEEN 1459 PRECEDING AND CURRENT ROW\n    ) as mean_4y,\n    STDDEV(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (\n      ORDER BY mc.date ASC \n      ROWS BETWEEN 1459 PRECEDING AND CURRENT ROW\n    ) as stddev_4y,\n    AVG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (\n      ORDER BY mc.date ASC \n      ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n    ) as mean_full,\n    STDDEV(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (\n      ORDER BY mc.date ASC \n      ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n    ) as stddev_full\n  FROM metric_market_cap mc\n  JOIN metric_realized_cap rc ON mc.date = rc.date\n  ORDER BY mc.date ASC\n) subquery\nWHERE ratio IS NOT NULL\nORDER BY date ASC",
+          "rawSql": "SELECT date::timestamp as time, CASE WHEN stddev_2y > 0 THEN (ratio - mean_2y) / stddev_2y ELSE NULL END as \"MVRV Z-Score (Two-Year)\"\nFROM (\n  SELECT mc.date, CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END as ratio,\n    LAG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END, 30) OVER (ORDER BY mc.date ASC) as ratio_lag30,\n    LAG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END, 90) OVER (ORDER BY mc.date ASC) as ratio_lag90,\n    LAG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END, 180) OVER (ORDER BY mc.date ASC) as ratio_lag180,\n    AVG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (ORDER BY mc.date ASC ROWS BETWEEN 729 PRECEDING AND CURRENT ROW) as mean_2y,\n    STDDEV(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (ORDER BY mc.date ASC ROWS BETWEEN 729 PRECEDING AND CURRENT ROW) as stddev_2y,\n    AVG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (ORDER BY mc.date ASC ROWS BETWEEN 1459 PRECEDING AND CURRENT ROW) as mean_4y,\n    STDDEV(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (ORDER BY mc.date ASC ROWS BETWEEN 1459 PRECEDING AND CURRENT ROW) as stddev_4y,\n    AVG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (ORDER BY mc.date ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) as mean_full,\n    STDDEV(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (ORDER BY mc.date ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) as stddev_full\n  FROM metric_market_cap mc JOIN metric_realized_cap rc ON mc.date = rc.date\n) subquery\nWHERE ratio IS NOT NULL AND ('Two-Year' = ANY(ARRAY[${zscore_range:sqlstring}]) OR 'All' = ANY(ARRAY[${zscore_range:sqlstring}]))\nORDER BY date ASC",
           "refId": "A",
           "hide": false
         },
@@ -555,8 +555,58 @@
             "uid": "postgres"
           },
           "format": "time_series",
-          "rawSql": "SELECT \n  date::timestamp as time,\n  0.0 as centerline\nFROM metric_market_cap\nORDER BY date ASC",
-          "refId": "B"
+          "rawSql": "SELECT date::timestamp as time, CASE WHEN stddev_4y > 0 THEN (ratio - mean_4y) / stddev_4y ELSE NULL END as \"MVRV Z-Score (4-Year)\"\nFROM (\n  SELECT mc.date, CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END as ratio,\n    LAG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END, 30) OVER (ORDER BY mc.date ASC) as ratio_lag30,\n    LAG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END, 90) OVER (ORDER BY mc.date ASC) as ratio_lag90,\n    LAG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END, 180) OVER (ORDER BY mc.date ASC) as ratio_lag180,\n    AVG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (ORDER BY mc.date ASC ROWS BETWEEN 729 PRECEDING AND CURRENT ROW) as mean_2y,\n    STDDEV(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (ORDER BY mc.date ASC ROWS BETWEEN 729 PRECEDING AND CURRENT ROW) as stddev_2y,\n    AVG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (ORDER BY mc.date ASC ROWS BETWEEN 1459 PRECEDING AND CURRENT ROW) as mean_4y,\n    STDDEV(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (ORDER BY mc.date ASC ROWS BETWEEN 1459 PRECEDING AND CURRENT ROW) as stddev_4y,\n    AVG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (ORDER BY mc.date ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) as mean_full,\n    STDDEV(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (ORDER BY mc.date ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) as stddev_full\n  FROM metric_market_cap mc JOIN metric_realized_cap rc ON mc.date = rc.date\n) subquery\nWHERE ratio IS NOT NULL AND ('4-Year' = ANY(ARRAY[${zscore_range:sqlstring}]) OR 'All' = ANY(ARRAY[${zscore_range:sqlstring}]))\nORDER BY date ASC",
+          "refId": "B",
+          "hide": false
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres"
+          },
+          "format": "time_series",
+          "rawSql": "SELECT date::timestamp as time, CASE WHEN stddev_full > 0 THEN (ratio - mean_full) / stddev_full ELSE NULL END as \"MVRV Z-Score (Full History)\"\nFROM (\n  SELECT mc.date, CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END as ratio,\n    LAG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END, 30) OVER (ORDER BY mc.date ASC) as ratio_lag30,\n    LAG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END, 90) OVER (ORDER BY mc.date ASC) as ratio_lag90,\n    LAG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END, 180) OVER (ORDER BY mc.date ASC) as ratio_lag180,\n    AVG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (ORDER BY mc.date ASC ROWS BETWEEN 729 PRECEDING AND CURRENT ROW) as mean_2y,\n    STDDEV(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (ORDER BY mc.date ASC ROWS BETWEEN 729 PRECEDING AND CURRENT ROW) as stddev_2y,\n    AVG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (ORDER BY mc.date ASC ROWS BETWEEN 1459 PRECEDING AND CURRENT ROW) as mean_4y,\n    STDDEV(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (ORDER BY mc.date ASC ROWS BETWEEN 1459 PRECEDING AND CURRENT ROW) as stddev_4y,\n    AVG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (ORDER BY mc.date ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) as mean_full,\n    STDDEV(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END) OVER (ORDER BY mc.date ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) as stddev_full\n  FROM metric_market_cap mc JOIN metric_realized_cap rc ON mc.date = rc.date\n) subquery\nWHERE ratio IS NOT NULL AND ('Full History' = ANY(ARRAY[${zscore_range:sqlstring}]) OR 'All' = ANY(ARRAY[${zscore_range:sqlstring}]))\nORDER BY date ASC",
+          "refId": "C",
+          "hide": false
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres"
+          },
+          "format": "time_series",
+          "rawSql": "SELECT date::timestamp as time, (ratio - ratio_lag30) as \"Delta Gradient 30\"\nFROM (\n  SELECT mc.date, CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END as ratio,\n    LAG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END, 30) OVER (ORDER BY mc.date ASC) as ratio_lag30,\n    LAG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END, 90) OVER (ORDER BY mc.date ASC) as ratio_lag90,\n    LAG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END, 180) OVER (ORDER BY mc.date ASC) as ratio_lag180\n  FROM metric_market_cap mc JOIN metric_realized_cap rc ON mc.date = rc.date\n) subquery\nWHERE ratio IS NOT NULL AND ratio_lag30 IS NOT NULL AND ('Delta Gradient 30' = ANY(ARRAY[${zscore_range:sqlstring}]) OR 'All' = ANY(ARRAY[${zscore_range:sqlstring}]))\nORDER BY date ASC",
+          "refId": "D",
+          "hide": false
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres"
+          },
+          "format": "time_series",
+          "rawSql": "SELECT date::timestamp as time, (ratio - ratio_lag90) as \"Delta Gradient 90\"\nFROM (\n  SELECT mc.date, CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END as ratio,\n    LAG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END, 30) OVER (ORDER BY mc.date ASC) as ratio_lag30,\n    LAG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END, 90) OVER (ORDER BY mc.date ASC) as ratio_lag90,\n    LAG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END, 180) OVER (ORDER BY mc.date ASC) as ratio_lag180\n  FROM metric_market_cap mc JOIN metric_realized_cap rc ON mc.date = rc.date\n) subquery\nWHERE ratio IS NOT NULL AND ratio_lag90 IS NOT NULL AND ('Delta Gradient 90' = ANY(ARRAY[${zscore_range:sqlstring}]) OR 'All' = ANY(ARRAY[${zscore_range:sqlstring}]))\nORDER BY date ASC",
+          "refId": "E",
+          "hide": false
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres"
+          },
+          "format": "time_series",
+          "rawSql": "SELECT date::timestamp as time, (ratio - ratio_lag180) as \"Delta Gradient 180\"\nFROM (\n  SELECT mc.date, CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END as ratio,\n    LAG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END, 30) OVER (ORDER BY mc.date ASC) as ratio_lag30,\n    LAG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END, 90) OVER (ORDER BY mc.date ASC) as ratio_lag90,\n    LAG(CASE WHEN rc.value > 0 THEN mc.value / rc.value ELSE NULL END, 180) OVER (ORDER BY mc.date ASC) as ratio_lag180\n  FROM metric_market_cap mc JOIN metric_realized_cap rc ON mc.date = rc.date\n) subquery\nWHERE ratio IS NOT NULL AND ratio_lag180 IS NOT NULL AND ('Delta Gradient 180' = ANY(ARRAY[${zscore_range:sqlstring}]) OR 'All' = ANY(ARRAY[${zscore_range:sqlstring}]))\nORDER BY date ASC",
+          "refId": "F",
+          "hide": false
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres"
+          },
+          "format": "time_series",
+          "rawSql": "SELECT date::timestamp as time, 0.0 as centerline\nFROM metric_market_cap\nORDER BY date ASC",
+          "refId": "G"
         }
       ],
       "title": "MVRV Z-Score",
