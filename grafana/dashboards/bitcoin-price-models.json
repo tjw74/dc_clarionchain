@@ -138,6 +138,116 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "0.5x Band"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "rgba(128, 128, 128, 0.6)",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [4, 4],
+                  "fill": "dash"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1.5x Band"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "rgba(128, 128, 128, 0.6)",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [4, 4],
+                  "fill": "dash"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2x Band"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "rgba(128, 128, 128, 0.6)",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [4, 4],
+                  "fill": "dash"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2.5x Band"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "rgba(128, 128, 128, 0.6)",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [4, 4],
+                  "fill": "dash"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "3x Band"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "rgba(128, 128, 128, 0.6)",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [4, 4],
+                  "fill": "dash"
+                }
+              }
+            ]
           }
         ]
       },
@@ -180,7 +290,7 @@
             "uid": "postgres"
           },
           "format": "time_series",
-          "rawSql": "SELECT date::timestamp as time, AVG(value) OVER (ORDER BY date ASC ROWS BETWEEN 199 PRECEDING AND CURRENT ROW) as \"200 Day SMA\" FROM metric_price_close WHERE ('200 Day SMA' = ANY(ARRAY[${price_metrics:sqlstring}]) OR 'All' = ANY(ARRAY[${price_metrics:sqlstring}])) ORDER BY date ASC",
+          "rawSql": "SELECT date::timestamp as time, AVG(value) OVER (ORDER BY date ASC ROWS BETWEEN 199 PRECEDING AND CURRENT ROW) as \"200 Day SMA\" FROM metric_price_close WHERE ('200 Day SMA' = ANY(ARRAY[${price_metrics:sqlstring}]) OR 'All' = ANY(ARRAY[${price_metrics:sqlstring}]) OR 'Price Models' = ANY(ARRAY[${price_metrics:sqlstring}]) OR 'Mayer Multiple Bands' = ANY(ARRAY[${price_metrics:sqlstring}])) ORDER BY date ASC",
           "refId": "B"
         },
         {
@@ -189,7 +299,7 @@
             "uid": "postgres"
           },
           "format": "time_series",
-          "rawSql": "SELECT date::timestamp as time, value as \"Realized Price\" FROM metric_realized_price WHERE ('Realized Price' = ANY(ARRAY[${price_metrics:sqlstring}]) OR 'All' = ANY(ARRAY[${price_metrics:sqlstring}])) ORDER BY date ASC",
+          "rawSql": "SELECT date::timestamp as time, value as \"Realized Price\" FROM metric_realized_price WHERE ('Realized Price' = ANY(ARRAY[${price_metrics:sqlstring}]) OR 'All' = ANY(ARRAY[${price_metrics:sqlstring}]) OR 'Price Models' = ANY(ARRAY[${price_metrics:sqlstring}])) ORDER BY date ASC",
           "refId": "C"
         },
         {
@@ -198,7 +308,7 @@
             "uid": "postgres"
           },
           "format": "time_series",
-          "rawSql": "SELECT date::timestamp as time, value as \"True Market Mean\" FROM metric_true_market_mean WHERE ('True Market Mean' = ANY(ARRAY[${price_metrics:sqlstring}]) OR 'All' = ANY(ARRAY[${price_metrics:sqlstring}])) ORDER BY date ASC",
+          "rawSql": "SELECT date::timestamp as time, value as \"True Market Mean\" FROM metric_true_market_mean WHERE ('True Market Mean' = ANY(ARRAY[${price_metrics:sqlstring}]) OR 'All' = ANY(ARRAY[${price_metrics:sqlstring}]) OR 'Price Models' = ANY(ARRAY[${price_metrics:sqlstring}])) ORDER BY date ASC",
           "refId": "D"
         },
         {
@@ -207,8 +317,53 @@
             "uid": "postgres"
           },
           "format": "time_series",
-          "rawSql": "SELECT date::timestamp as time, value as \"Vaulted Price\" FROM metric_vaulted_price WHERE ('Vaulted Price' = ANY(ARRAY[${price_metrics:sqlstring}]) OR 'All' = ANY(ARRAY[${price_metrics:sqlstring}])) ORDER BY date ASC",
+          "rawSql": "SELECT date::timestamp as time, value as \"Vaulted Price\" FROM metric_vaulted_price WHERE ('Vaulted Price' = ANY(ARRAY[${price_metrics:sqlstring}]) OR 'All' = ANY(ARRAY[${price_metrics:sqlstring}]) OR 'Price Models' = ANY(ARRAY[${price_metrics:sqlstring}])) ORDER BY date ASC",
           "refId": "E"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres"
+          },
+          "format": "time_series",
+          "rawSql": "SELECT date::timestamp as time, sma200 * 0.5 as \"0.5x Band\" FROM (SELECT date, AVG(value) OVER (ORDER BY date ASC ROWS BETWEEN 199 PRECEDING AND CURRENT ROW) as sma200 FROM metric_price_close) sub WHERE ('Mayer Multiple Bands' = ANY(ARRAY[${price_metrics:sqlstring}]) OR 'All' = ANY(ARRAY[${price_metrics:sqlstring}])) ORDER BY date ASC",
+          "refId": "F"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres"
+          },
+          "format": "time_series",
+          "rawSql": "SELECT date::timestamp as time, sma200 * 1.5 as \"1.5x Band\" FROM (SELECT date, AVG(value) OVER (ORDER BY date ASC ROWS BETWEEN 199 PRECEDING AND CURRENT ROW) as sma200 FROM metric_price_close) sub WHERE ('Mayer Multiple Bands' = ANY(ARRAY[${price_metrics:sqlstring}]) OR 'All' = ANY(ARRAY[${price_metrics:sqlstring}])) ORDER BY date ASC",
+          "refId": "G"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres"
+          },
+          "format": "time_series",
+          "rawSql": "SELECT date::timestamp as time, sma200 * 2 as \"2x Band\" FROM (SELECT date, AVG(value) OVER (ORDER BY date ASC ROWS BETWEEN 199 PRECEDING AND CURRENT ROW) as sma200 FROM metric_price_close) sub WHERE ('Mayer Multiple Bands' = ANY(ARRAY[${price_metrics:sqlstring}]) OR 'All' = ANY(ARRAY[${price_metrics:sqlstring}])) ORDER BY date ASC",
+          "refId": "H"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres"
+          },
+          "format": "time_series",
+          "rawSql": "SELECT date::timestamp as time, sma200 * 2.5 as \"2.5x Band\" FROM (SELECT date, AVG(value) OVER (ORDER BY date ASC ROWS BETWEEN 199 PRECEDING AND CURRENT ROW) as sma200 FROM metric_price_close) sub WHERE ('Mayer Multiple Bands' = ANY(ARRAY[${price_metrics:sqlstring}]) OR 'All' = ANY(ARRAY[${price_metrics:sqlstring}])) ORDER BY date ASC",
+          "refId": "I"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres"
+          },
+          "format": "time_series",
+          "rawSql": "SELECT date::timestamp as time, sma200 * 3 as \"3x Band\" FROM (SELECT date, AVG(value) OVER (ORDER BY date ASC ROWS BETWEEN 199 PRECEDING AND CURRENT ROW) as sma200 FROM metric_price_close) sub WHERE ('Mayer Multiple Bands' = ANY(ARRAY[${price_metrics:sqlstring}]) OR 'All' = ANY(ARRAY[${price_metrics:sqlstring}])) ORDER BY date ASC",
+          "refId": "J"
         }
       ],
       "title": "Price Models",
@@ -596,9 +751,19 @@
             "selected": false,
             "text": "Vaulted Price",
             "value": "Vaulted Price"
+          },
+          {
+            "selected": false,
+            "text": "Price Models",
+            "value": "Price Models"
+          },
+          {
+            "selected": false,
+            "text": "Mayer Multiple Bands",
+            "value": "Mayer Multiple Bands"
           }
         ],
-        "query": "All,200 Day SMA,Realized Price,True Market Mean,Vaulted Price",
+        "query": "All,200 Day SMA,Realized Price,True Market Mean,Vaulted Price,Price Models,Mayer Multiple Bands",
         "queryValue": "",
         "skipUrlSync": false,
         "type": "custom"
