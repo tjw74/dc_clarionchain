@@ -4,7 +4,7 @@
   },
   "editable": true,
   "fiscalYearStartMonth": 0,
-  "graphTooltip": 0,
+  "graphTooltip": 2,
   "id": null,
   "links": [],
   "liveNow": false,
@@ -501,6 +501,82 @@
                 "value": "short"
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Centerline (1)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "rgba(255, 255, 255, 0.25)",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [10, 10],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "tooltip": false,
+                  "viz": false,
+                  "legend": true
+                }
+              },
+              {
+                "id": "unit",
+                "value": "none"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Centerline (0)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "rgba(255, 255, 255, 0.25)",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "dash": [10, 10],
+                  "fill": "dash"
+                }
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "tooltip": false,
+                  "viz": false,
+                  "legend": true
+                }
+              },
+              {
+                "id": "unit",
+                "value": "short"
+              }
+            ]
           }
         ]
       },
@@ -572,6 +648,24 @@
           "format": "time_series",
           "rawSql": "SELECT date::timestamp as time, CASE WHEN stddev_4y > 0 THEN (mayer_multiple - mean_4y) / stddev_4y ELSE NULL END as \"Mayer Multiple Z-Score (4-Year)\"\nFROM (\n  SELECT date, mayer_multiple,\n    AVG(mayer_multiple) OVER (ORDER BY date ASC ROWS BETWEEN 1459 PRECEDING AND CURRENT ROW) as mean_4y,\n    STDDEV(mayer_multiple) OVER (ORDER BY date ASC ROWS BETWEEN 1459 PRECEDING AND CURRENT ROW) as stddev_4y\n  FROM (\n    SELECT date, CASE WHEN sma200 > 0 THEN value / sma200 ELSE NULL END as mayer_multiple\n    FROM (SELECT date, value, AVG(value) OVER (ORDER BY date ASC ROWS BETWEEN 199 PRECEDING AND CURRENT ROW) as sma200 FROM metric_price_close) base\n  ) mm\n  WHERE mayer_multiple IS NOT NULL\n) sub\nWHERE ('Mayer Multiple Z-Score (4-Year)' = ANY(ARRAY[${ratio_metrics:sqlstring}]) OR 'All' = ANY(ARRAY[${ratio_metrics:sqlstring}]))\nORDER BY date ASC",
           "refId": "E"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres"
+          },
+          "format": "time_series",
+          "rawSql": "SELECT date::timestamp as time, 1.0 as \"Centerline (1)\" FROM metric_price_close WHERE ('Price/Realized Price Ratio' = ANY(ARRAY[${ratio_metrics:sqlstring}]) OR 'Mayer Multiple' = ANY(ARRAY[${ratio_metrics:sqlstring}]) OR 'Price/True Market Mean Ratio' = ANY(ARRAY[${ratio_metrics:sqlstring}]) OR 'Price/Vaulted Price Ratio' = ANY(ARRAY[${ratio_metrics:sqlstring}]) OR 'All' = ANY(ARRAY[${ratio_metrics:sqlstring}])) ORDER BY date ASC",
+          "refId": "F"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres"
+          },
+          "format": "time_series",
+          "rawSql": "SELECT date::timestamp as time, 0.0 as \"Centerline (0)\" FROM metric_price_close WHERE ('Mayer Multiple Z-Score (4-Year)' = ANY(ARRAY[${ratio_metrics:sqlstring}]) OR 'All' = ANY(ARRAY[${ratio_metrics:sqlstring}])) ORDER BY date ASC",
+          "refId": "G"
         }
       ],
       "title": "Ratios",
