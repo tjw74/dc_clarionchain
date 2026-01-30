@@ -482,6 +482,25 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mayer Multiple Z-Score (4-Year)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "short"
+              }
+            ]
           }
         ]
       },
@@ -544,6 +563,15 @@
           "format": "time_series",
           "rawSql": "SELECT pc.date::timestamp as time, CASE WHEN vp.value > 0 THEN pc.value / vp.value ELSE NULL END as \"Price/Vaulted Price Ratio\" FROM metric_price_close pc JOIN metric_vaulted_price vp ON pc.date = vp.date WHERE ('Price/Vaulted Price Ratio' = ANY(ARRAY[${ratio_metrics:sqlstring}]) OR 'All' = ANY(ARRAY[${ratio_metrics:sqlstring}])) ORDER BY pc.date ASC",
           "refId": "D"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres"
+          },
+          "format": "time_series",
+          "rawSql": "SELECT date::timestamp as time, CASE WHEN stddev_4y > 0 THEN (mayer_multiple - mean_4y) / stddev_4y ELSE NULL END as \"Mayer Multiple Z-Score (4-Year)\"\nFROM (\n  SELECT date, mayer_multiple,\n    AVG(mayer_multiple) OVER (ORDER BY date ASC ROWS BETWEEN 1459 PRECEDING AND CURRENT ROW) as mean_4y,\n    STDDEV(mayer_multiple) OVER (ORDER BY date ASC ROWS BETWEEN 1459 PRECEDING AND CURRENT ROW) as stddev_4y\n  FROM (\n    SELECT date, CASE WHEN sma200 > 0 THEN value / sma200 ELSE NULL END as mayer_multiple\n    FROM (SELECT date, value, AVG(value) OVER (ORDER BY date ASC ROWS BETWEEN 199 PRECEDING AND CURRENT ROW) as sma200 FROM metric_price_close) base\n  ) mm\n  WHERE mayer_multiple IS NOT NULL\n) sub\nWHERE ('Mayer Multiple Z-Score (4-Year)' = ANY(ARRAY[${ratio_metrics:sqlstring}]) OR 'All' = ANY(ARRAY[${ratio_metrics:sqlstring}]))\nORDER BY date ASC",
+          "refId": "E"
         }
       ],
       "title": "Ratios",
@@ -898,8 +926,8 @@
       {
         "current": {
           "selected": true,
-          "text": "Realized Price",
-          "value": "Realized Price"
+          "text": "200 Day SMA",
+          "value": "200 Day SMA"
         },
         "hide": 0,
         "includeAll": false,
@@ -913,17 +941,17 @@
             "value": "All"
           },
           {
-            "selected": false,
+            "selected": true,
             "text": "200 Day SMA",
             "value": "200 Day SMA"
           },
           {
-            "selected": true,
+            "selected": false,
             "text": "Realized Price",
             "value": "Realized Price"
           },
           {
-            "selected": true,
+            "selected": false,
             "text": "True Market Mean",
             "value": "True Market Mean"
           },
@@ -951,8 +979,8 @@
       {
         "current": {
           "selected": true,
-          "text": "Price/Realized Price Ratio",
-          "value": "Price/Realized Price Ratio"
+          "text": "Mayer Multiple",
+          "value": "Mayer Multiple"
         },
         "hide": 0,
         "includeAll": false,
@@ -966,17 +994,17 @@
             "value": "All"
           },
           {
-            "selected": true,
+            "selected": false,
             "text": "Price/Realized Price Ratio",
             "value": "Price/Realized Price Ratio"
           },
           {
-            "selected": false,
+            "selected": true,
             "text": "Mayer Multiple",
             "value": "Mayer Multiple"
           },
           {
-            "selected": true,
+            "selected": false,
             "text": "Price/True Market Mean Ratio",
             "value": "Price/True Market Mean Ratio"
           },
@@ -984,9 +1012,14 @@
             "selected": false,
             "text": "Price/Vaulted Price Ratio",
             "value": "Price/Vaulted Price Ratio"
+          },
+          {
+            "selected": false,
+            "text": "Mayer Multiple Z-Score (4-Year)",
+            "value": "Mayer Multiple Z-Score (4-Year)"
           }
         ],
-        "query": "All,Price/Realized Price Ratio,Mayer Multiple,Price/True Market Mean Ratio,Price/Vaulted Price Ratio",
+        "query": "All,Price/Realized Price Ratio,Mayer Multiple,Price/True Market Mean Ratio,Price/Vaulted Price Ratio,Mayer Multiple Z-Score (4-Year)",
         "queryValue": "",
         "skipUrlSync": false,
         "type": "custom"
