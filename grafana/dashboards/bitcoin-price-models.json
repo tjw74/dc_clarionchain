@@ -898,8 +898,8 @@
       {
         "current": {
           "selected": true,
-          "text": "All",
-          "value": "All"
+          "text": "Realized Price",
+          "value": "Realized Price"
         },
         "hide": 0,
         "includeAll": false,
@@ -908,7 +908,7 @@
         "name": "price_metrics",
         "options": [
           {
-            "selected": true,
+            "selected": false,
             "text": "All",
             "value": "All"
           },
@@ -918,12 +918,12 @@
             "value": "200 Day SMA"
           },
           {
-            "selected": false,
+            "selected": true,
             "text": "Realized Price",
             "value": "Realized Price"
           },
           {
-            "selected": false,
+            "selected": true,
             "text": "True Market Mean",
             "value": "True Market Mean"
           },
@@ -951,8 +951,8 @@
       {
         "current": {
           "selected": true,
-          "text": "All",
-          "value": "All"
+          "text": "Price/Realized Price Ratio",
+          "value": "Price/Realized Price Ratio"
         },
         "hide": 0,
         "includeAll": false,
@@ -961,12 +961,12 @@
         "name": "ratio_metrics",
         "options": [
           {
-            "selected": true,
+            "selected": false,
             "text": "All",
             "value": "All"
           },
           {
-            "selected": false,
+            "selected": true,
             "text": "Price/Realized Price Ratio",
             "value": "Price/Realized Price Ratio"
           },
@@ -976,7 +976,7 @@
             "value": "Mayer Multiple"
           },
           {
-            "selected": false,
+            "selected": true,
             "text": "Price/True Market Mean Ratio",
             "value": "Price/True Market Mean Ratio"
           },
