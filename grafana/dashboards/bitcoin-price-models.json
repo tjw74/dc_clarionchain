@@ -385,6 +385,186 @@
             "axisLabel": "",
             "axisPlacement": "right",
             "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "tooltip": false,
+              "viz": false,
+              "legend": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none",
+          "noValue": "Loading Data..."
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Price/Realized Price Ratio"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mayer Multiple"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "gray",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Price/True Market Mean Ratio"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#FFEB3B",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Price/Vaulted Price Ratio"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#81D4FA",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 16
+      },
+      "id": 8,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "values": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres"
+          },
+          "format": "time_series",
+          "rawSql": "SELECT pc.date::timestamp as time, CASE WHEN rp.value > 0 THEN pc.value / rp.value ELSE NULL END as \"Price/Realized Price Ratio\" FROM metric_price_close pc JOIN metric_realized_price rp ON pc.date = rp.date WHERE ('Price/Realized Price Ratio' = ANY(ARRAY[${ratio_metrics:sqlstring}]) OR 'All' = ANY(ARRAY[${ratio_metrics:sqlstring}])) ORDER BY pc.date ASC",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres"
+          },
+          "format": "time_series",
+          "rawSql": "SELECT date::timestamp as time, CASE WHEN sma200 > 0 THEN value / sma200 ELSE NULL END as \"Mayer Multiple\" FROM (SELECT pc.date, pc.value, AVG(pc.value) OVER (ORDER BY pc.date ASC ROWS BETWEEN 199 PRECEDING AND CURRENT ROW) as sma200 FROM metric_price_close pc) sub WHERE ('Mayer Multiple' = ANY(ARRAY[${ratio_metrics:sqlstring}]) OR 'All' = ANY(ARRAY[${ratio_metrics:sqlstring}])) ORDER BY date ASC",
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres"
+          },
+          "format": "time_series",
+          "rawSql": "SELECT pc.date::timestamp as time, CASE WHEN tmm.value > 0 THEN pc.value / tmm.value ELSE NULL END as \"Price/True Market Mean Ratio\" FROM metric_price_close pc JOIN metric_true_market_mean tmm ON pc.date = tmm.date WHERE ('Price/True Market Mean Ratio' = ANY(ARRAY[${ratio_metrics:sqlstring}]) OR 'All' = ANY(ARRAY[${ratio_metrics:sqlstring}])) ORDER BY pc.date ASC",
+          "refId": "C"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "postgres"
+          },
+          "format": "time_series",
+          "rawSql": "SELECT pc.date::timestamp as time, CASE WHEN vp.value > 0 THEN pc.value / vp.value ELSE NULL END as \"Price/Vaulted Price Ratio\" FROM metric_price_close pc JOIN metric_vaulted_price vp ON pc.date = vp.date WHERE ('Price/Vaulted Price Ratio' = ANY(ARRAY[${ratio_metrics:sqlstring}]) OR 'All' = ANY(ARRAY[${ratio_metrics:sqlstring}])) ORDER BY pc.date ASC",
+          "refId": "D"
+        }
+      ],
+      "title": "Ratios & Multiples",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "right",
+            "barAlignment": 0,
             "drawStyle": "candles",
             "fillOpacity": 0,
             "gradientMode": "none",
@@ -429,7 +609,7 @@
         "h": 16,
         "w": 24,
         "x": 0,
-        "y": 16
+        "y": 28
       },
       "id": 5,
       "options": {
@@ -671,7 +851,7 @@
         "h": 14,
         "w": 24,
         "x": 0,
-        "y": 32
+        "y": 44
       },
       "id": 7,
       "options": {
@@ -764,6 +944,49 @@
           }
         ],
         "query": "All,200 Day SMA,Realized Price,True Market Mean,Vaulted Price,Price Models,Mayer Multiple Bands",
+        "queryValue": "",
+        "skipUrlSync": false,
+        "type": "custom"
+      },
+      {
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "All"
+        },
+        "hide": 0,
+        "includeAll": false,
+        "label": "Ratios & Multiples",
+        "multi": true,
+        "name": "ratio_metrics",
+        "options": [
+          {
+            "selected": true,
+            "text": "All",
+            "value": "All"
+          },
+          {
+            "selected": false,
+            "text": "Price/Realized Price Ratio",
+            "value": "Price/Realized Price Ratio"
+          },
+          {
+            "selected": false,
+            "text": "Mayer Multiple",
+            "value": "Mayer Multiple"
+          },
+          {
+            "selected": false,
+            "text": "Price/True Market Mean Ratio",
+            "value": "Price/True Market Mean Ratio"
+          },
+          {
+            "selected": false,
+            "text": "Price/Vaulted Price Ratio",
+            "value": "Price/Vaulted Price Ratio"
+          }
+        ],
+        "query": "All,Price/Realized Price Ratio,Mayer Multiple,Price/True Market Mean Ratio,Price/Vaulted Price Ratio",
         "queryValue": "",
         "skipUrlSync": false,
         "type": "custom"
